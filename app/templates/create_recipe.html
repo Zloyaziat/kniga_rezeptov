@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новый рецепт</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --cream: #F7F3ED;
+            --dark: #1C1A17;
+            --brown: #6B4F3A;
+            --accent: #C8693A;
+            --light-brown: #D4B896;
+            --border: #E2D5C5;
+        }
+
+        body {
+            background-color: var(--cream);
+            color: var(--dark);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* Декоративный фон */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px; right: -200px;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(200, 105, 58, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок */
+        .header {
+            margin-bottom: 48px;
+            animation: fadeDown 0.6s ease both;
+        }
+
+        .header-eyebrow {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 6vw, 56px);
+            line-height: 1.1;
+            color: var(--dark);
+        }
+
+        .header h1 em {
+            font-style: italic;
+            color: var(--brown);
+        }
+
+        /* Карточка формы */
+        .form-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 48px;
+            box-shadow: 0 4px 40px rgba(107, 79, 58, 0.08);
+            animation: fadeUp 0.7s ease 0.1s both;
+        }
+
+        /* Секции */
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--brown);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title span {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--light-brown);
+        }
+
+        /* Поля */
+        .field {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--brown);
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            color: var(--dark);
+            background: var(--cream);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            appearance: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(200, 105, 58, 0.08);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        /* Селект — стрелочка */
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: '▾';
+            position: absolute;
+            right: 18px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent);
+            pointer-events: none;
+            font-size: 16px;
+        }
+
+        /* Сетка */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+        /* Тип приёма пищи */
+        .meal-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .meal-btn {
+            padding: 10px 20px;
+            border: 1.5px solid var(--border);
+            border-radius: 100px;
+            background: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--brown);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .meal-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .meal-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        #meal-value { display: none; }
+
+        /* Ингредиенты */
+        .ingredients-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .ingredient-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+            align-items: center;
+            animation: fadeIn 0.3s ease both;
+        }
+
+        .ingredient-row input { margin: 0; }
+
+        .btn-remove {
+            width: 38px; height: 38px;
+            border: none;
+            border-radius: 10px;
+            background: #FFF0EB;
+            color: var(--accent);
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .btn-remove:hover { background: #FFD9CC; }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: 1.5px dashed var(--light-brown);
+            border-radius: 10px;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--brown);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-add:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(200, 105, 58, 0.04);
+        }
+
+        /* Шаги */
+        .steps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .step-row {
+            display: grid;
+            grid-template-columns: 32px 1fr auto;
+            gap: 12px;
+            align-items: start;
+            animation: fadeIn 0.3s ease both;
+        }
+
+        .step-number {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            margin-top: 14px;
+        }
+
+        /* Сложность */
+        .difficulty-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .diff-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: var(--cream);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--brown);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .diff-btn:hover { border-color: var(--light-brown); }
+        .diff-btn.active { background: var(--dark); border-color: var(--dark); color: #fff; }
+
+        #difficulty-value { display: none; }
+
+        /* Кнопка отправки */
+        .submit-section {
+            margin-top: 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-submit {
+            flex: 1;
+            min-width: 200px;
+            padding: 18px 32px;
+            background: var(--dark);
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-style: italic;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent);
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .btn-submit:hover::before { transform: translateX(0); }
+        .btn-submit span { position: relative; z-index: 1; }
+
+        .btn-cancel {
+            padding: 18px 24px;
+            background: transparent;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            color: var(--brown);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .btn-cancel:hover { border-color: var(--brown); }
+
+        /* Анимации */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Фото блюда */
+        .photo-upload {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            background: var(--cream);
+            cursor: pointer;
+            transition: all 0.2s;
+            overflow: hidden;
+            position: relative;
+        }
+        .photo-upload:hover { border-color: var(--accent); background: #FFF8F4; }
+        .photo-upload input[type="file"] {
+            position: absolute; inset: 0;
+            opacity: 0; cursor: pointer;
+            width: 100%; height: 100%;
+            padding: 0; border: none; background: none;
+        }
+        .photo-upload-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 40px;
+            text-align: center;
+        }
+        .photo-upload-placeholder .icon {
+            font-size: 36px;
+            line-height: 1;
+        }
+        .photo-upload-placeholder p {
+            font-size: 14px;
+            color: var(--brown);
+            font-weight: 500;
+        }
+        .photo-upload-placeholder small {
+            font-size: 12px;
+            color: var(--light-brown);
+        }
+        .photo-preview {
+            display: none;
+            position: relative;
+        }
+        .photo-preview img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            display: block;
+        }
+        .photo-preview .remove-photo {
+            position: absolute;
+            top: 10px; right: 10px;
+            width: 32px; height: 32px;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s;
+        }
+        .photo-preview .remove-photo:hover { background: var(--accent); }
+
+        /* Фото для шагов */
+        .step-row {
+            display: grid;
+            grid-template-columns: 32px 1fr auto;
+            gap: 12px;
+            align-items: start;
+            animation: fadeIn 0.3s ease both;
+            background: var(--cream);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .step-content { display: flex; flex-direction: column; gap: 8px; }
+        .step-photo-upload {
+            border: 1.5px dashed var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .step-photo-upload:hover { border-color: var(--accent); }
+        .step-photo-upload input[type="file"] {
+            position: absolute; inset: 0;
+            opacity: 0; cursor: pointer;
+            width: 100%; height: 100%;
+            padding: 0; border: none; background: none;
+        }
+        .step-photo-placeholder {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--light-brown);
+        }
+        .step-photo-preview {
+            display: none;
+            position: relative;
+        }
+        .step-photo-preview img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+        }
+        .step-photo-preview .remove-step-photo {
+            position: absolute;
+            top: 6px; right: 6px;
+            width: 24px; height: 24px;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step-photo-preview .remove-step-photo:hover { background: var(--accent); }
+
+        @media (max-width: 600px) {
+            .form-card { padding: 28px 20px; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .difficulty-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <p class="header-eyebrow">Книга рецептов от Узбека</p>
+        <h1>Добавить <em>новый</em><br>рецепт</h1>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="/create_post" enctype="multipart/form-data">
+
+            <!-- Основная информация -->
+            <div class="section">
+                <div class="section-title">
+                    Основное <span>/ info</span>
+                </div>
+
+                <div class="field">
+                    <label for="title">Название рецепта</label>
+                    <input type="text" id="title" name="title" placeholder="Например: Борщ с говядиной" required>
+                </div>
+
+                <div class="field">
+                    <label>Фото готового блюда</label>
+                    <div class="photo-upload" id="main-photo-upload">
+                        <input type="file" name="main_photo" accept="image/*" onchange="previewMainPhoto(this)">
+                        <div class="photo-upload-placeholder" id="main-placeholder">
+                            <div class="icon">📷</div>
+                            <p>Нажмите или перетащите фото</p>
+                            <small>JPG, PNG, WEBP — до 10 МБ</small>
+                        </div>
+                        <div class="photo-preview" id="main-preview">
+                            <img id="main-preview-img" src="" alt="Фото блюда">
+                            <button type="button" class="remove-photo" onclick="removeMainPhoto(event)">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="description">Описание</label>
+                    <textarea id="description" name="description" placeholder="Коротко о блюде — история, особенности, настроение..."></textarea>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="category">Категория</label>
+                        <div class="select-wrapper">
+                            <select id="category" name="category">
+                                <option value="">— выберите —</option>
+                                <option value="soup">Супы</option>
+                                <option value="salad">Салаты</option>
+                                <option value="main">Основные блюда</option>
+                                <option value="snack">Закуски</option>
+                                <option value="dessert">Десерты</option>
+                                <option value="drink">Напитки</option>
+                                <option value="baking">Выпечка</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label>Приём пищи</label>
+                        <input type="hidden" name="meal" id="meal-value" value="">
+                        <div class="meal-buttons">
+                            <button type="button" class="meal-btn" onclick="selectMeal(this)" data-value="breakfast">Завтрак</button>
+                            <button type="button" class="meal-btn" onclick="selectMeal(this)" data-value="lunch">Обед</button>
+                            <button type="button" class="meal-btn" onclick="selectMeal(this)" data-value="dinner">Ужин</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Время и порции -->
+            <div class="section">
+                <div class="section-title">
+                    Параметры <span>/ details</span>
+                </div>
+
+                <div class="grid-3">
+                    <div class="field">
+                        <label for="prep_time">Подготовка (мин)</label>
+                        <input type="number" id="prep_time" name="prep_time" placeholder="15" min="0">
+                    </div>
+                    <div class="field">
+                        <label for="cook_time">Готовка (мин)</label>
+                        <input type="number" id="cook_time" name="cook_time" placeholder="40" min="0">
+                    </div>
+                    <div class="field">
+                        <label for="servings">Порций</label>
+                        <input type="number" id="servings" name="servings" placeholder="4" min="1">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Сложность</label>
+                    <input type="hidden" name="difficulty" id="difficulty-value" value="">
+                    <div class="difficulty-buttons">
+                        <button type="button" class="diff-btn" onclick="selectDiff(this)" data-value="easy">🟢 Легко</button>
+                        <button type="button" class="diff-btn" onclick="selectDiff(this)" data-value="medium">🟡 Средне</button>
+                        <button type="button" class="diff-btn" onclick="selectDiff(this)" data-value="hard">🔴 Сложно</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ингредиенты -->
+            <div class="section">
+                <div class="section-title">
+                    Ингредиенты <span>/ ingredients</span>
+                </div>
+
+                <div class="ingredients-list" id="ingredients-list">
+                    <div class="ingredient-row">
+                        <input type="text" name="ingredients[]" placeholder="Название (напр. мука)">
+                        <input type="text" name="amounts[]" placeholder="Кол-во (напр. 200г)" style="width:140px">
+                        <button type="button" class="btn-remove" onclick="removeRow(this)">×</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-add" onclick="addIngredient()">
+                    + Добавить ингредиент
+                </button>
+            </div>
+
+            <!-- Шаги -->
+            <div class="section">
+                <div class="section-title">
+                    Приготовление <span>/ steps</span>
+                </div>
+
+                <div class="steps-list" id="steps-list">
+                    <div class="step-row">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <textarea name="steps[]" placeholder="Опишите первый шаг..." rows="2"></textarea>
+                            <div class="step-photo-upload">
+                                <input type="file" name="step_photos[]" accept="image/*" onchange="previewStepPhoto(this)">
+                                <div class="step-photo-placeholder">📎 Добавить фото к шагу (необязательно)</div>
+                                <div class="step-photo-preview">
+                                    <img src="" alt="">
+                                    <button type="button" class="remove-step-photo" onclick="removeStepPhoto(event)">×</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-remove" onclick="removeStep(this)" style="margin-top:4px">×</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-add" onclick="addStep()">
+                    + Добавить шаг
+                </button>
+            </div>
+
+            <!-- Отправка -->
+            <div class="submit-section">
+                <button type="submit" class="btn-submit">
+                    <span>Сохранить рецепт →</span>
+                </button>
+                <a href="index" class="btn-cancel">Отмена</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    // Главное фото
+    function previewMainPhoto(input) {
+        if (!input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('main-preview-img').src = e.target.result;
+            document.getElementById('main-placeholder').style.display = 'none';
+            document.getElementById('main-preview').style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    function removeMainPhoto(e) {
+        e.stopPropagation();
+        document.getElementById('main-preview').style.display = 'none';
+        document.getElementById('main-placeholder').style.display = 'flex';
+        document.querySelector('#main-photo-upload input[type=file]').value = '';
+    }
+
+    // Фото шага
+    function previewStepPhoto(input) {
+        if (!input.files || !input.files[0]) return;
+        const wrapper = input.closest('.step-photo-upload');
+        const reader = new FileReader();
+        reader.onload = e => {
+            const preview = wrapper.querySelector('.step-photo-preview');
+            preview.querySelector('img').src = e.target.result;
+            wrapper.querySelector('.step-photo-placeholder').style.display = 'none';
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+
+    function removeStepPhoto(e) {
+        e.stopPropagation();
+        const wrapper = e.target.closest('.step-photo-upload');
+        wrapper.querySelector('.step-photo-preview').style.display = 'none';
+        wrapper.querySelector('.step-photo-placeholder').style.display = 'flex';
+        wrapper.querySelector('input[type=file]').value = '';
+    }
+
+    // Выбор приёма пищи
+    function selectMeal(el) {
+        document.querySelectorAll('.meal-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('meal-value').value = el.dataset.value;
+    }
+
+    // Выбор сложности
+    function selectDiff(el) {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('difficulty-value').value = el.dataset.value;
+    }
+
+    // Ингредиенты
+    function addIngredient() {
+        const list = document.getElementById('ingredients-list');
+        const row = document.createElement('div');
+        row.className = 'ingredient-row';
+        row.innerHTML = `
+            <input type="text" name="ingredients[]" placeholder="Название">
+            <input type="text" name="amounts[]" placeholder="Кол-во" style="width:140px">
+            <button type="button" class="btn-remove" onclick="removeRow(this)">×</button>
+        `;
+        list.appendChild(row);
+    }
+
+    function removeRow(btn) {
+        const list = document.getElementById('ingredients-list');
+        if (list.children.length > 1) btn.closest('.ingredient-row').remove();
+    }
+
+    // Шаги
+    function addStep() {
+        const list = document.getElementById('steps-list');
+        const num = list.children.length + 1;
+        const row = document.createElement('div');
+        row.className = 'step-row';
+        row.innerHTML = `
+            <div class="step-number">${num}</div>
+            <div class="step-content">
+                <textarea name="steps[]" placeholder="Опишите шаг..." rows="2"></textarea>
+                <div class="step-photo-upload">
+                    <input type="file" name="step_photos[]" accept="image/*" onchange="previewStepPhoto(this)">
+                    <div class="step-photo-placeholder">📎 Добавить фото к шагу (необязательно)</div>
+                    <div class="step-photo-preview">
+                        <img src="" alt="">
+                        <button type="button" class="remove-step-photo" onclick="removeStepPhoto(event)">×</button>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-remove" onclick="removeStep(this)" style="margin-top:4px">×</button>
+        `;
+        list.appendChild(row);
+    }
+
+    function removeStep(btn) {
+        const list = document.getElementById('steps-list');
+        if (list.children.length > 1) {
+            btn.closest('.step-row').remove();
+            list.querySelectorAll('.step-number').forEach((n, i) => n.textContent = i + 1);
+        }
+    }
+</script>
+
+</body>
+</html>

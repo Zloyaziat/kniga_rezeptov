@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <form method="GET" action="/eat_for">
+    <button type="submit" name="meal" value="breakfast">Завтрак</button>
+    <button type="submit" name="meal" value="lunch">Обед</button>
+    <button type="submit" name="meal" value="dinner">Ужин</button>
+  </form>
+  <form method="GET" action="/create_post">
+    <button type="submit">Cоздать рецепт</button>
+  </form>
+  <ul>
+    {% for recipe in recipes.items %}
+      <div>
+        <hr>
+        <h3>{{ recipe.title }}</h3>
+        <div style="display: flex; align-items: flex-start; gap: 15px;">
+          {% if recipe.main_photo %}
+              <img src="{{ url_for('static', filename=recipe.main_photo) }}" width="200px">
+          {% endif %}
+          <p>{{ recipe.description }}</p>
+        </div>
+        <hr>
+          
+      </div>
+    {% endfor %}
+    {% for num in recipes.iter_pages() %}
+      {% if num %}
+        {% if num == recipes.page %}
+          <strong>{{ num }}</strong>  {# текущая страница #}
+        {% else %}
+          <a href="{{ url_for('index', page=num) }}">{{ num }}</a>
+        {% endif %}
+      
+      {% else %}
+      ...
+      {% endif %}
+    {% endfor %}
+    {% if recipes.has_next %}
+        <a href="{{ url_for('index', page=recipes.next_num) }}">Вперёд →</a>
+    {% endif %}
+    {% if recipes.has_prev %}
+    <a href="{{ url_for('index', page=recipes.prev_num) }}">← Назад</a>
+  {% endif %}
+  </ul>
+{% endblock %}

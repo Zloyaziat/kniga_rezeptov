@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+    <p>{{ eat_for }}</p>
+    <ul>
+    {% for recipe in recipes.items %}
+      <div>
+        <hr>
+        <h3>{{ recipe.title }}</h3>
+        <div style="display: flex; align-items: flex-start; gap: 15px;">
+          {% if recipe.main_photo %}
+              <img src="{{ url_for('static', filename=recipe.main_photo) }}" width="200px">
+          {% endif %}
+          <p>{{ recipe.description }}</p>
+        </div>
+        <hr>
+      </div>
+    {% endfor %}
+    {% for num in recipes.iter_pages() %}
+      {% if num %}
+        {% if num == recipes.page %}
+          <strong>{{ num }}</strong>  {# текущая страница #}
+        {% else %}
+            <a href="{{ url_for('eat_for', meal=meal, page=num) }}">{{ num }}</a>
+        {% endif %}
+      {% else %}
+      ...
+      {% endif %}
+    {% endfor %}
+    {% if recipes.has_next %}
+        <a href="{{ url_for('eat_for', meal=meal, page=recipes.next_num) }}">Вперёд →</a>
+    {% endif %}
+    {% if recipes.has_prev %}
+      <a href="{{ url_for('eat_for', meal=meal,page=recipes.prev_num) }}">← Назад</a>
+    {% endif %}
+    </ul>
+{% endblock %}
